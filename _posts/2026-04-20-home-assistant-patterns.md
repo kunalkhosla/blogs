@@ -41,25 +41,19 @@ some_integration:
 
 `secrets.yaml` is in `.gitignore` if you version-control your config (you should). The payoff isn't just safety — it's that I can share screenshots or paste snippets anywhere without thinking twice.
 
-## Trust your LAN, ban the internet
+## Keep the login on, even at home
 
-Two small blocks give a better security posture than most "hardened" setups I've seen online:
+One small block is worth having in any install:
 
 ```yaml
 http:
   ip_ban_enabled: true
-  login_attempts_threshold: 10
-
-homeassistant:
-  auth_providers:
-    - type: homeassistant
-    - type: trusted_networks
-      allow_bypass_login: true
-      trusted_networks:
-        - 192.168.1.0/24
+  login_attempts_threshold: 5
 ```
 
-Anything on the trusted LAN walks in; anything from the internet gets banned after ten bad guesses. No 2FA nag when someone in the house opens the app at 2 AM; no patience for random brute-force attempts from anywhere else.
+After a few bad guesses, the address is banned. Pick a number that suits your house.
+
+Home Assistant can also skip the login for any device on a network you trust. It's convenient, but I'd leave it off. It means one compromised gadget, or one visitor on the wrong Wi-Fi, gets into your house controls without a password. The phone app stays signed in anyway, so you give up very little.
 
 ## Build template sensors that represent intent
 
@@ -165,9 +159,9 @@ This is what I see when I open the app:
 
 ![Home Assistant dashboard — the landing view of my install](/blogs/assets/images/home-assistant-dashboard.png)
 
-Top row is a set of **state pills**: alarm state, whether any door is open, irrigation, patio lights, TVs, the pool pump. Each one is a one-tap toggle and a glance-able current value. No dashboard panel, no deep-link — the pills are the index of "things I touch often."
+Top row is a set of **state pills**: irrigation, patio lights, TVs, the pool pump. Each one is a one-tap toggle and a glance-able current value. No dashboard panel, no deep-link — the pills are the index of "things I touch often."
 
-Below the greeting is a **commute estimate** and a **weather card**. Then the **presence row**: one avatar per person, with a green home badge when they're on-network. Underneath, the three **thermostat tiles** for the zones I actively tune.
+Below the pills is a **weather card**. Underneath, the three **thermostat tiles** for the zones I actively tune.
 
 Past the fold — not in the screenshot — is a list of rooms: _Office, Kitchen, Family Room, Living Room, Bedroom Hallway, Master Bedroom_. Each one is a tile. Tapping a tile doesn't toggle anything; it **opens a dedicated page for that room**. Lights, sensors, thermostat, occupancy, entertainment — the controls and readings scoped to that room, with nothing from the rest of the house to scroll through.
 
@@ -187,7 +181,7 @@ Neither of these is urgent. Neither is sexy. Both will pay back fast once I get 
 
 ## // the common thread
 
-The patterns that have aged well all share one property: they push state and decisions _out_ of individual automations and into structures the whole system can share. Template sensors, scenes, trusted-network auth, safety timers — each one is a tiny reusable primitive that dozens of automations lean on. Nothing in this post required writing a single line of Python; Home Assistant already ships with the toolbox.
+The patterns that have aged well all share one property: they push state and decisions _out_ of individual automations and into structures the whole system can share. Template sensors, scenes, safety timers — each one is a tiny reusable primitive that dozens of automations lean on. Nothing in this post required writing a single line of Python; Home Assistant already ships with the toolbox.
 
 The ones I regret were the opposite: one-off automations that repeat logic, that know too much about specific entities, that made perfect sense at 11 PM on a Tuesday and incomprehensible sense six months later.
 
