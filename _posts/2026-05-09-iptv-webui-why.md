@@ -17,9 +17,11 @@ This is what a reseller's app actually is, why a browser-based UI beats it on ev
 
 Before the why, the what. A handful of features carry most of the experience; the rest of the post is about why a webpage was the right shape to deliver them.
 
-**TMDB enrichment, deeply.** Movies and series carry TMDB metadata — year, rating, runtime, synopsis, poster, backdrop, **plus** cast, directors, keywords, genres, original-language codes, `belongs_to_collection`, and the `recommendations[]` / `similar[]` lists. All cached on the server, all rendered alongside each stream. A rotating featured-title hero sits at the top of every catalog (the *Mononoke* card in the movies shot, *Tum Jo Mile* in the series one). Without this layer, the catalog is a wall of bare filenames; with it, it looks like something you'd actually browse — and every feature further down this list (search, More Like This rails, the kid-cert gate, faceted chips) is just the server reading another field off this same cache.
+*(Screenshots updated December 2026. Except for the live guide, they show made-up sample titles.)*
 
-![The movies page on a phone. A TMDB-enriched featured hero up top — title, year, rating, runtime, synopsis, play button. Language and quality chips across the middle. A Continue Watching shelf at the bottom with resume-position percentages.](/blogs/assets/images/iptv-webui-movies.png)
+**TMDB enrichment, deeply.** Movies and series carry TMDB metadata — year, rating, runtime, synopsis, poster, backdrop, **plus** cast, directors, keywords, genres, original-language codes, `belongs_to_collection`, and the `recommendations[]` / `similar[]` lists. All cached on the server, all rendered alongside each stream. A rotating featured-title hero sits at the top of every catalog. Without this layer, the catalog is a wall of bare filenames; with it, it looks like something you'd actually browse — and every feature further down this list (search, More Like This rails, the kid-cert gate, faceted chips) is just the server reading another field off this same cache.
+
+![The web home page. A featured movie up top with year, rating, runtime, synopsis and a play button. Language and quality chips underneath, then a Continue Watching shelf.](/blogs/assets/images/khouch-web-home.webp)
 
 **A real EPG.** For the channels the panel hands back program data on — 751 of 4,802 in my install — the live tab shows a time-aligned grid with a "now" line tracking system time. The remaining 4,151 still play fine; they're filtered into their own tab so the guide view doesn't drown in empty rows.
 
@@ -31,17 +33,17 @@ Before the why, the what. A handful of features carry most of the experience; th
 
 **Continue Watching and Recently Played.** Both shelves are derived from the same server-side state file that powers cross-device sync (more on that below). Resume position is stored as a percentage, so movies, series, and live channels share one schema and one shelf component.
 
-![The series catalog. Same shape as movies — featured hero, language chips, Continue Watching shelf — but per-show.](/blogs/assets/images/iptv-webui-series.png)
+![Further down the home page: a Trending now shelf with an India / US switch, then Watch Later and Hidden gems.](/blogs/assets/images/khouch-web-trending.webp)
 
 **Per-episode metadata.** Inside a series, every episode gets a still and a short synopsis from TMDB, with runtime from the panel. The season picker at the top remembers the last season you opened — *Severance* on the iPad doesn't drop you back at Season 1 when you were halfway through Season 2 on the laptop.
 
-![Inside a series. Season picker at the top, then a per-episode list with thumbnails, runtimes, and synopses. The check on episode 1 is the per-episode watched flag, stored server-side in `data/user-state.json` so every device sees the same state.](/blogs/assets/images/iptv-webui-series-detail.png)
+![Inside a series. The Resume button names the episode you were on. The episode list has a season picker, stills, runtimes and synopses, and the current episode is marked Up next with its progress.](/blogs/assets/images/khouch-web-series.webp)
 
-**A detail page that uses the whole screen.** Tap a movie or episode and the page splits in two. Left half is a backdrop-lit showcard — poster, title in marquee letters, plot, and the action row (Play / My List / Trailer / Download). Right half is a tabbed pane: *Episodes* (for series), *More Like This*, *Cast*. The recommendations come from TMDB's `recommendations[]` / `similar[]` / `belongs_to_collection` / director fields, intersected with the local catalog so every tile is something the household can actually play. The cast portraits are clickable — tap one and you get that actor's full filmography in the same shape. Nothing on the page scrolls vertically; rails inside the right pane scroll horizontally.
+**A detail page that uses the whole screen.** Tap a movie or episode and the page splits in two. Left half is a backdrop-lit showcard — poster, title in marquee letters, plot, and the action row (Play / Trailer / Watch Later, with the rest behind a menu). Right half is a tabbed pane: *Episodes* (for series), *More Like This*, *Cast*. The recommendations come from TMDB's `recommendations[]` / `similar[]` / `belongs_to_collection` / director fields, intersected with the local catalog so every tile is something the household can actually play. The cast portraits are clickable — tap one and you get that actor's full filmography in the same shape. Nothing on the page scrolls vertically; rails inside the right pane scroll horizontally.
 
-![Web detail modal. Left: backdrop, perforated poster, title with brass offset shadow, Play / My List / Trailer / kebab. Right: tabs (Episodes / More Like This / Cast) with the cast pane open, showing serrated-edge "ticket stub" portraits for Chevy Chase, Dan Aykroyd, John Candy, Demi Moore, et al.](/blogs/assets/images/iptv-web-detail.png)
+![A movie page on the web. Left: poster, title, IMDb / Rotten Tomatoes / Metacritic scores, Play and Trailer buttons, and a short AI note on whether it is worth watching. Right: tabs for More Like This and Cast.](/blogs/assets/images/khouch-web-title.webp)
 
-**Profiles, and a real kid-safe mode.** Five household members each get a portrait, their own Continue Watching shelf, their own My List. The kid profiles are the part I'm most quietly proud of. Each carries a birth year; the server reads TMDB's MPAA + TV-rating fields on every catalog item and runs an age-tiered allow-list — **G + TV-Y at any age, PG + TV-Y7 at 7+, PG-13 at 10+, TV-14 at 13+, R / TV-MA never.** The filter fires on `/api/home`, `/api/search`, the More Like This rails, the cast filmography view — every server endpoint that hands tiles to a kid profile. A child can't reach an adult title by deep-linking around the home page or by typing the title into search; the rated-out items simply aren't in the response. (The household password lets a parent into the picker; locking *adult* profiles behind a parent-PIN is a separate piece of work I haven't finished yet — filed it as an issue.) The whole thing piggybacks on the TMDB cache: no extra metadata pipeline, no manual labelling — just another field on the row.
+**Profiles, and a real kid-safe mode.** Five household members each get a portrait, their own Continue Watching shelf, their own My List. The kid profiles are the part I'm most quietly proud of. Each carries a birth year; the server reads TMDB's MPAA + TV-rating fields on every catalog item and runs an age-tiered allow-list — **G + TV-Y at any age, PG + TV-Y7 at 7+, PG-13 at 10+, TV-14 at 13+, R / TV-MA never.** The filter fires on `/api/home`, `/api/search`, the More Like This rails, the cast filmography view — every server endpoint that hands tiles to a kid profile. A child can't reach an adult title by deep-linking around the home page or by typing the title into search; the rated-out items simply aren't in the response. (Adult profiles can sit behind a parent PIN, so a kid can't just switch to one from the picker.) The whole thing piggybacks on the TMDB cache: no extra metadata pipeline, no manual labelling — just another field on the row.
 
 **Offline downloads.** The phone client lets you save a movie or episode for offline play. The server runs the source through a 720p ffmpeg pipe on the way out, so the saved file lands at roughly 1 GB instead of the panel's 4–5 GB native bitrate — plane / hotel wifi / outage friendly. Playback prefers the local file when it's present; falls back to the panel when it isn't.
 
@@ -120,15 +122,18 @@ Casting hit a similar moment. Open the page on a laptop, click a channel, click 
 
 ## a phone companion, when a browser isn't enough
 
-The web stays the canonical client. But a native Android phone app now runs on top of the same `/api/*` surface — Kotlin + Jetpack Compose. It exists because a browser can't quite do everything: offline saves to disk, a real lockscreen player, system Cast picker integration. (A TV companion is in flight and not yet pretty enough to show off.)
+The web stays the canonical client. But a native Android phone app now runs on top of the same `/api/*` surface — Kotlin + Jetpack Compose. It exists because a browser can't quite do everything: offline saves to disk, a real lockscreen player, system Cast picker integration. There's now a TV app too, built on the same server.
 
 The phone app is a thin client in the strict sense — the server still owns auth, profiles, indexes, TMDB enrichment, the kid filter, and (for downloads) the transcode pipe. The app is just the rendering layer. Same `khouch_session` + `khouch_profile` cookies the browser uses, persisted in DataStore via an OkHttp `CookieJar`. Favoriting a movie on the phone shows the star on the laptop next refresh; "Continue Watching" reflects whichever device played most recently; switching profiles on the phone, the browser picks the new profile up when you reload.
 
-![Phone home page. Hero with backdrop and Details button, language / quality chips, Continue Watching, Favorites. Bottom nav: Movies / Series / Live.](/blogs/assets/images/iptv-phone-home.png)
-*Phone home. Same hero, same chips, same shelves as the web — just shorter.*
+![Phone home page. Featured title with Play and More Info, then Continue Watching and Live now. Bottom nav: Home / Movies / Series / Live.](/blogs/assets/images/khouch-phone-home.webp)
+*Phone home. Same hero and shelves as the web — just shorter.*
 
-![Phone detail page for Argo (2012). Title, year, runtime, rating. Action row: Play / My List / Favorited / Download 720p. Tagline, plot, director, cast portraits.](/blogs/assets/images/iptv-phone-detail.png)
-*Phone detail. The "Download 720p" label is honest signage — saves go through the server's transcode pipe, so the file is reliably 720p H.264 / AAC regardless of source.*
+![Phone title page. Poster, year, rating, runtime and scores, a Play button, then Watch Later / Favorite / Play on TV / Like / Dislike / More. Below: the synopsis and a Worth it? note.](/blogs/assets/images/khouch-phone-title.webp)
+*Phone title page. Saves for offline go through the server's transcode pipe, so the file is reliably 720p H.264 / AAC regardless of source.*
+
+![TV home page. A featured movie with Play and More Info, a Live sports row with soccer, football and basketball games, then Continue Watching. Tabs across the top: Home / Movies / Series / Live / Library.](/blogs/assets/images/khouch-tv-home.webp)
+*The TV app, driven by a remote.*
 
 Importantly: the native app isn't required. The web client still works on Android — the phone browser renders the page fine. The app is there for the things browsers can't quite do (background downloads via DownloadManager, system Cast notification, system PiP later), not as a replacement for the canonical surface.
 
