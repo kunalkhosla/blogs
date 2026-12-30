@@ -337,6 +337,7 @@ body {
 .post__content pre code { background: none; border: 0; padding: 0; color: inherit; white-space: pre; font-size: inherit; }
 
 .post__content p > img,
+.post__content p > a > img,
 .post__content figure > img {
   display: block;
   max-width: 420px;
@@ -350,6 +351,9 @@ body {
   box-shadow: 0 0 24px rgba(255, 176, 0, 0.06);
   box-sizing: border-box;
 }
+/* Linked pictures open full size; wide screenshots fill the column. */
+.post__content p > a:has(> img) { display: block; border: 0; padding: 0; cursor: zoom-in; }
+.post__content p > a.shot-wide > img { max-width: 100%; }
 .post__content figure { margin: var(--s-7) auto; max-width: 420px; text-align: center; }
 .post__content figure > img { margin: 0 auto var(--s-3); }
 .post__content figure figcaption {
